@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { formatARS, currentMonthKey, monthLabel } from '@/lib/format';
-import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, AlertTriangle, BarChart3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, AlertTriangle, BarChart3, Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FadeIn, SlideIn, Stagger, StaggerItem } from '@/components/ui/animate';
@@ -54,10 +54,17 @@ export function ResumenClient() {
       </FadeIn>
 
       {/* Month selector */}
-      <div className="flex items-center gap-1 bg-card rounded-lg px-2 py-1 mb-5 w-fit" style={{ boxShadow: 'var(--shadow-sm)' }}>
-        <Button variant="ghost" size="icon-sm" onClick={() => changeMonth(-1)}><ChevronLeft className="w-4 h-4" /></Button>
-        <span className="text-sm font-medium min-w-[120px] text-center">{monthLabel(month)}</span>
-        <Button variant="ghost" size="icon-sm" onClick={() => changeMonth(1)}><ChevronRight className="w-4 h-4" /></Button>
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <div className="flex items-center gap-1 bg-card rounded-lg px-2 py-1 w-fit" style={{ boxShadow: 'var(--shadow-sm)' }}>
+          <Button variant="ghost" size="icon-sm" onClick={() => changeMonth(-1)}><ChevronLeft className="w-4 h-4" /></Button>
+          <span className="text-sm font-medium min-w-[120px] text-center">{monthLabel(month)}</span>
+          <Button variant="ghost" size="icon-sm" onClick={() => changeMonth(1)}><ChevronRight className="w-4 h-4" /></Button>
+        </div>
+        <Button variant="outline" size="sm" asChild>
+          <a href={`/api/export?month=${month}`} download={`finanzas-${month}.xlsx`}>
+            <Download className="w-4 h-4 mr-1" /> Exportar
+          </a>
+        </Button>
       </div>
 
       {loading ? (
