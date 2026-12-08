@@ -1,0 +1,92 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/finanzas_personales/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  type        String   @default("gasto") // "ingreso" | "gasto"
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@index([type])
+}
+
+model PaymentMethod {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+}
+
+model Transaction {
+  id              String   @id @default(cuid())
+  date            DateTime
+  type            String   // "ingreso" | "gasto"
+  categoryId      String
+  description     String
+  paymentMethodId String
+  amount          Float
+  expenseType     String?  // "fijo" | "variable" (solo para gastos)
+  isExample       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category      Category      @relation(fields: [categoryId], references: [id])
+  paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+
+  @@index([date])
+  @@index([type])
+  @@index([categoryId])
+  @@index([paymentMethodId])
+  @@index([isExample])
+}
+
+model Budget {
+  id         String   @id @default(cuid())
+  categoryId String   @unique
+  amount     Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@index([categoryId])
+}
+
+model ProjectionConfig {
+  id                    String @id @default("singleton")
+  initialBalance        Float  @default(0)
+  estimatedMonthlyIncome Float @default(0)
+  fixedMonthlyExpenses  Float  @default(0)
+  monthlyAdjustmentPct  Float  @default(0) // porcentaje de ajuste acumulativo
+  manualVariableExpenses Float? // estimación manual de gastos variables
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model ExtraordinaryExpense {
+  id          String   @id @default(cuid())
+  monthOffset Int      // 0 = mes actual, 1 = siguiente, etc.
+  targetMonth String   // "2026-01" formato YYYY-MM
+  amount      Float
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([targetMonth])
+}
