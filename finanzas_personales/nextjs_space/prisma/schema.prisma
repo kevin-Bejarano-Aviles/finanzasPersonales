@@ -90,3 +90,14 @@ model ExtraordinaryExpense {
 
   @@index([targetMonth])
 }
+
+model ReminderConfig {
+  id            String   @id @default("singleton")
+  dailyEnabled  Boolean  @default(true)
+  dailyTime     String   @default("21:00") // "HH:MM"
+  weeklyEnabled Boolean  @default(true)
+  weeklyDay     Int      @default(0) // 0 = domingo ... 6 = sábado
+  weeklyTime    String   @default("18:00") // "HH:MM"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
