@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { ChunkLoadErrorHandler } from '@/components/chunk-load-error-handler'
 import { BottomNav } from '@/components/bottom-nav'
+import { ReminderWatcher } from '@/components/reminder-watcher'
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +60,7 @@ export default function RootLayout({
           <BottomNav />
           <Toaster />
           <ChunkLoadErrorHandler />
+          <ReminderWatcher />
         </ThemeProvider>
       </body>
     </html>

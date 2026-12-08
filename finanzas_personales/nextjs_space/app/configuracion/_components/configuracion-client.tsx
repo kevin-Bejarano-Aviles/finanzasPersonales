@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { FadeIn, Stagger, StaggerItem } from '@/components/ui/animate';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { RemindersCard } from './reminders-card';
 
 interface Category { id: string; name: string; type: string; }
 interface PaymentMethod { id: string; name: string; }
@@ -170,10 +171,15 @@ export function ConfiguracionClient() {
     <div className="pt-4 md:pt-20 px-4 max-w-3xl mx-auto pb-4">
       <FadeIn>
         <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-1">Configuración</h1>
-        <p className="text-muted-foreground text-sm mb-5">Personalizá categorías, medios de pago y presupuestos</p>
+        <p className="text-muted-foreground text-sm mb-5">Personalizá recordatorios, categorías, medios de pago y presupuestos</p>
       </FadeIn>
 
       <div className="space-y-5">
+        {/* Reminders */}
+        <FadeIn>
+          <RemindersCard />
+        </FadeIn>
+
         {/* Categories */}
         <FadeIn>
           <Card className="border-0" style={{ boxShadow: 'var(--shadow-md)' }}>
