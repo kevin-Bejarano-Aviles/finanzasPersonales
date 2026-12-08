@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatARS } from '@/lib/format';
 import {
-  loadReminderSettings, getLastDaily, setLastDaily, getLastWeekly, setLastWeekly,
+  fetchReminderSettings, getLastDaily, setLastDaily, getLastWeekly, setLastWeekly,
   localDayKey, txDayKey, timeToMinutes, nowMinutes, lastSevenDayKeys,
   showSystemNotification, REMINDERS_CHANGED_EVENT,
 } from '@/lib/reminders';
@@ -36,7 +36,7 @@ export function ReminderWatcher() {
       if (running.current) return;
       running.current = true;
       try {
-        const s = loadReminderSettings();
+        const s = await fetchReminderSettings();
         const now = new Date();
         const today = localDayKey(now);
         const mins = nowMinutes(now);

@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   ReminderSettings, DEFAULT_REMINDERS, WEEK_DAYS,
-  loadReminderSettings, saveReminderSettings, notificationsSupported, showSystemNotification,
+  fetchReminderSettings, saveReminderSettings, notificationsSupported, showSystemNotification,
 } from '@/lib/reminders';
 
 type Perm = NotificationPermission | 'unsupported';
@@ -21,14 +21,16 @@ export function RemindersCard() {
   const [perm, setPerm] = useState<Perm>('default');
 
   useEffect(() => {
-    setS(loadReminderSettings());
+    fetchReminderSettings().then(setS);
     setPerm(notificationsSupported() ? Notification.permission : 'unsupported');
   }, []);
 
-  const update = (patch: Partial<ReminderSettings>) => {
+  const update = async (patch: Partial<ReminderSettings>) => {
+    const prev = s;
     const next = { ...s, ...patch };
     setS(next);
-    saveReminderSettings(next);
+    const ok = await saveReminderSettings(next);
+    if (!ok) { setS(prev); toast.error('No se pudo guardar el recordatorio'); }
   };
 
   const enableNotifications = async () => {
@@ -98,7 +100,7 @@ export function RemindersCard() {
           ) : (
             <Button size="sm" variant="outline" onClick={enableNotifications}><BellRing className="w-4 h-4 mr-1" /> Activar notificaciones</Button>
           )}
-          <p className="text-[11px] text-muted-foreground">Los avisos aparecen mientras la app está abierta (aunque sea en otra pestaña). Si estaba cerrada a esa hora, te aparecen apenas la abras. La configuración se guarda en este dispositivo.</p>
+          <p className="text-[11px] text-muted-foreground">Los avisos aparecen mientras la app está abierta (aunque sea en otra pestaña). Si estaba cerrada a esa hora, te aparecen apenas la abras. Los horarios se guardan en la base, así que valen para todos tus dispositivos.</p>
           <Button size="xs" variant="ghost" onClick={test}>Probar aviso</Button>
         </div>
       </CardContent>

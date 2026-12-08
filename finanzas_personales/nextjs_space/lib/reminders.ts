@@ -1,5 +1,5 @@
-// Recordatorios locales: la configuración se guarda en el navegador (localStorage),
-// así cada dispositivo (compu, celular) tiene la suya y no hace falta tocar la base.
+// Recordatorios: la configuración se guarda en la base (tabla ReminderConfig) vía /api/reminders.
+// En el navegador solo se recuerda qué aviso ya se mostró hoy en este dispositivo.
 
 export interface ReminderSettings {
   dailyEnabled: boolean;
@@ -19,25 +19,33 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
 
 export const WEEK_DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-const SETTINGS_KEY = 'finanzas.reminders.v1';
 const LAST_DAILY_KEY = 'finanzas.reminders.lastDaily';
 const LAST_WEEKLY_KEY = 'finanzas.reminders.lastWeekly';
 export const REMINDERS_CHANGED_EVENT = 'finanzas:reminders-changed';
 
-export function loadReminderSettings(): ReminderSettings {
-  if (typeof window === 'undefined') return DEFAULT_REMINDERS;
+export async function fetchReminderSettings(): Promise<ReminderSettings> {
   try {
-    const raw = window.localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return DEFAULT_REMINDERS;
-    return { ...DEFAULT_REMINDERS, ...JSON.parse(raw) };
+    const res = await fetch('/api/reminders', { cache: 'no-store' });
+    if (!res.ok) return DEFAULT_REMINDERS;
+    return { ...DEFAULT_REMINDERS, ...(await res.json()) };
   } catch {
     return DEFAULT_REMINDERS;
   }
 }
 
-export function saveReminderSettings(s: ReminderSettings) {
-  window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
-  window.dispatchEvent(new Event(REMINDERS_CHANGED_EVENT));
+export async function saveReminderSettings(s: ReminderSettings): Promise<boolean> {
+  try {
+    const res = await fetch('/api/reminders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(s),
+    });
+    if (!res.ok) return false;
+    window.dispatchEvent(new Event(REMINDERS_CHANGED_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export const getLastDaily = () => window.localStorage.getItem(LAST_DAILY_KEY);
